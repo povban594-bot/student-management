@@ -28,9 +28,18 @@ export const protect = (req: Request, res: Response, next: NextFunction) => {
       throw new Error("JWT_SECRET is not configured");
     }
 
-    jwt.verify(token, secret);
+   const decoded = jwt.verify(token, secret);
 
-    next();
+if (typeof decoded === 'string' || decoded.role !== 'admin') {
+    return res.status(403).json({
+        success: false,
+        message: 'Admin access required'
+    });
+}
+
+res.locals.user = decoded;
+
+next();
   } catch (error) {
     return res.status(401).json({
       success: false,

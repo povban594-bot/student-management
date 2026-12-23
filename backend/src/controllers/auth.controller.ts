@@ -189,3 +189,54 @@ export const login = async (
         });
     }
 };
+
+
+export const getMe = async (
+    req: Request,
+    res: Response
+) => {
+    try {
+        const userId = res.locals.user.id;
+
+        const result = await pool.query(
+            `SELECT
+                users.id,
+                users.name,
+                users.email,
+                roles.name AS role
+             FROM users
+             JOIN roles ON users.role_id = roles.id
+             WHERE users.id = $1`,
+            [userId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            data: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Get me error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        });
+    }
+};
+export const logout = async (
+    req: Request,
+    res: Response
+) => {
+    return res.status(200).json({
+        success: true,
+        message: 'Logout successful'
+    });
+};
